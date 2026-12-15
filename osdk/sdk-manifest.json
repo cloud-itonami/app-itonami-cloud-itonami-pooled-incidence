@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-pooled-i-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiPooledIncidenc",
+  "ontologySha256": "237e11a32711a40002c13912f1c423d9c3e35cb9b0f34c709eb733e49ab1f364",
+  "ontologyMetadataSha256": "df4dcff50b40533b350e872e0b13b19e60054c029fda1bb05ca0dba73771c719",
+  "sdkTreeSha256": "d2bf095185646ebea622f791198c898b50e492d120725c535b415511f2bc686b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "eaae55de658b3c5f8912aaebbf89ec3698e32b15978c07f1166f44675dc0f759"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "8d30ce88b4d29e492f530b1ae1824878bc4d91c4d0a9a4a0c491d149cdd131ee"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "75ca44a09b0738eb28fc410a299f6caf00ec0638973c60c7b5eb7d438edfd0c3"
+    },
+    {
+      "path": "sdk/ontology/actions/activateAdmissionRule.ts",
+      "sha256": "bb2fe4106b38d26fbc881606843edba5f9cffcce08b268ec56f338579b48a959"
+    },
+    {
+      "path": "sdk/ontology/actions/admitEventToPool.ts",
+      "sha256": "3dfdd27f62ccee89f7adfa94ba12bbea0dcaa6266d6ae770490e13fda7731cc6"
+    },
+    {
+      "path": "sdk/ontology/actions/closeObservationPool.ts",
+      "sha256": "8fe5deb73eef114aa90a86e3e85bfcd7476b6559218c4ab69f5aeb693942e60f"
+    },
+    {
+      "path": "sdk/ontology/actions/computePooledIncidence.ts",
+      "sha256": "ea13efd6c170a8da75d1e5896e459d67f4336480cba3d03383005eae0d4d22df"
+    },
+    {
+      "path": "sdk/ontology/actions/refuseEstimate.ts",
+      "sha256": "9a2fed04c951795b71e5ef7eb418f9cd62ce0be86c0bc1022e6b1f7960049f03"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "854194c64c4e8c38f5a07e93aa40e5a8620e19a38b8d9279b79f7dc5ad3181ba"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "333fdc711582b85d752acd950bd32009a941fac67e7d7877e194a28a8b41f9ad"
+    },
+    {
+      "path": "sdk/ontology/objects/AdmissionRule.ts",
+      "sha256": "66c3dda81da3c15101df10f22b251aa8857e0151d93d76d7491d04f52ccc9832"
+    },
+    {
+      "path": "sdk/ontology/objects/AdverseEventRecord.ts",
+      "sha256": "05aeacae0922a1fac867366c805caf0d6c08dcef8d191dea4029cc4d90ac9919"
+    },
+    {
+      "path": "sdk/ontology/objects/AssociationMember.ts",
+      "sha256": "93c2ce98f0f119c50d21e7ccdea02ba37fde92514539791cb7cb18c3b542deb7"
+    },
+    {
+      "path": "sdk/ontology/objects/IncidenceEstimate.ts",
+      "sha256": "f5fe565e1098c57e6fbf1b2db7a78be32d2ae37f948c84156348f602f8e4812c"
+    },
+    {
+      "path": "sdk/ontology/objects/ObservationPool.ts",
+      "sha256": "9d214141f68f1deddfa8c3ee7ffd7e47705ab6cdfc66affeb9b38135e88ce279"
+    },
+    {
+      "path": "sdk/ontology/objects/RefusalRecord.ts",
+      "sha256": "c980a6c1ba7c73e63cae3761e1b7aa001b1b4e3d3cdfd2cbf0389097a59aef50"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
