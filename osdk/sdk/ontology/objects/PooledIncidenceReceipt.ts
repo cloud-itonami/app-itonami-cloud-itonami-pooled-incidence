@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AdverseEventRecord } from './AdverseEventRecord.js';
-import type { ObservationPool } from './ObservationPool.js';
+import type { PooledIncidenceSchemeEntry } from './PooledIncidenceSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,32 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace AssociationMember {
+export namespace PooledIncidenceReceipt {
   export type PropertyKeys =
-    | 'activeStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'memberName'
-    | 'membershipEnd'
-    | 'membershipStart'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly adverseEventRecords: AdverseEventRecord.ObjectSet;
-    readonly observationPools: ObservationPool.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<PooledIncidenceSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveStatus'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly activeStatus: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,12 +58,6 @@ export namespace AssociationMember {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -75,21 +70,39 @@ export namespace AssociationMember {
     /**
      *   property status: active
      *
-     *   display name: 'MemberName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly memberName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MembershipEnd'
+     *   display name: 'ReceiptId'
      */
-    readonly membershipEnd: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'MembershipStart'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly membershipStart: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -102,38 +115,44 @@ export namespace AssociationMember {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<AssociationMember, AssociationMember.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<PooledIncidenceReceipt, PooledIncidenceReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AssociationMember.Props = keyof AssociationMember.Props,
-  > = $Osdk.Instance<AssociationMember, OPTIONS, K>;
+    K extends keyof PooledIncidenceReceipt.Props = keyof PooledIncidenceReceipt.Props,
+  > = $Osdk.Instance<PooledIncidenceReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof AssociationMember.Props = keyof AssociationMember.Props,
+    K extends keyof PooledIncidenceReceipt.Props = keyof PooledIncidenceReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface AssociationMember extends $ObjectTypeDefinition {
+export interface PooledIncidenceReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'AssociationMember';
-  primaryKeyApiName: 'entityId';
+  apiName: 'PooledIncidenceReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: AssociationMember.ObjectSet;
-    props: AssociationMember.Props;
-    linksType: AssociationMember.Links;
-    strictProps: AssociationMember.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'AssociationMember';
-    description: 'A member entity of the association whose observations are pooled for rare-event analysis.';
-    displayName: 'Association Member';
+    objectSet: PooledIncidenceReceipt.ObjectSet;
+    props: PooledIncidenceReceipt.Props;
+    linksType: PooledIncidenceReceipt.Links;
+    strictProps: PooledIncidenceReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'PooledIncidenceReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for POOLED-INCIDENCE.';
+    displayName: 'POOLED-INCIDENCE Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,25 +160,24 @@ export interface AssociationMember extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      adverseEventRecords: $ObjectMetadata.Link<AdverseEventRecord, true>;
-      observationPools: $ObjectMetadata.Link<ObservationPool, true>;
+      schemeEntry: $ObjectMetadata.Link<PooledIncidenceSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveStatus'
+       *   display name: 'CanonicalTargetId'
        */
-      activeStatus: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,12 +193,6 @@ export interface AssociationMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -193,21 +205,39 @@ export interface AssociationMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MemberName'
+       *   display name: 'OntologyVerificationState'
        */
-      memberName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MembershipEnd'
+       *   display name: 'ReceiptId'
        */
-      membershipEnd: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MembershipStart'
+       *   display name: 'RepositoryAnchorId'
        */
-      membershipStart: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,22 +250,28 @@ export interface AssociationMember extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.AssociationMember';
+    rid: 'ri.PooledIncidenceReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const AssociationMember = {
+export const PooledIncidenceReceipt = {
   type: 'object',
-  apiName: 'AssociationMember',
+  apiName: 'PooledIncidenceReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.AssociationMember',
+    rid: 'ri.PooledIncidenceReceipt',
   },
-} satisfies AssociationMember & { internalDoNotUseMetadata: { rid: string } } as AssociationMember;
+} satisfies PooledIncidenceReceipt & { internalDoNotUseMetadata: { rid: string } } as PooledIncidenceReceipt;

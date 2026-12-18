@@ -6,111 +6,91 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-pooled-incidence")
   (:iri-base "https://itonami.cloud/ns/pooled-incidence#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :pooled-incidence/AssociationMember
+  (class :pooled-incidence/PooledIncidenceSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:pooled-incidence/DomainGovernedArtifact])
-    (:primary-key :pooled-incidence/entityId)
-    (:required [:pooled-incidence/entityId :pooled-incidence/memberName :pooled-incidence/membershipStart :pooled-incidence/membershipEnd :pooled-incidence/activeStatus])
-    (:invariant "Every AdverseEventRecord linked to an ObservationPool must have been evaluated against all active AdmissionRules at the time of admission.")
-    (:meaning "Enforces that only records passing all active admission rules may enter the observation pool, preventing silent data contamination."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :pooled-incidence/schemeEntryId)
+    (:required [:pooled-incidence/schemeEntryId :pooled-incidence/schemeCode :pooled-incidence/canonicalParentScheme :pooled-incidence/codebookDigest :pooled-incidence/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (POOLED-INCIDENCE)"))
 
-  (class :pooled-incidence/AdverseEventRecord
+  (class :pooled-incidence/PooledIncidenceConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:pooled-incidence/DomainGovernedArtifact])
-    (:primary-key :pooled-incidence/entityId)
-    (:required [:pooled-incidence/entityId :pooled-incidence/eventDescription :pooled-incidence/eventTimestamp :pooled-incidence/severityScore :pooled-incidence/isConfirmed])
-    (:invariant "If an IncidenceEstimate has isRefused=true, then a corresponding RefusalRecord must exist linked to the same ObservationPool.")
-    (:meaning "Guarantees that the system refuses to produce an incidence estimate rather than returning a misleading zero-rate when the pool lacks suffici"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :pooled-incidence/conceptNodeId)
+    (:required [:pooled-incidence/conceptNodeId :pooled-incidence/classificationCode :pooled-incidence/canonicalLabel :pooled-incidence/hierarchyDepth :pooled-incidence/parentConceptCode :pooled-incidence/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in POOLED-INCIDENCE hierarchy"))
 
-  (class :pooled-incidence/ObservationPool
+  (class :pooled-incidence/PooledIncidenceCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:pooled-incidence/DomainGovernedArtifact])
-    (:primary-key :pooled-incidence/entityId)
-    (:required [:pooled-incidence/entityId :pooled-incidence/poolLabel :pooled-incidence/poolStart :pooled-incidence/poolEnd :pooled-incidence/memberCount :pooled-incidence/totalObservations])
-    (:invariant "An ObservationPool with totalObservations below minObservationsRequired must never yield an IncidenceEstimate with isRefused=false.")
-    (:meaning "Distinguishes between true absence of events and measurement error caused by insufficient observation history, as described in the ADR-26072"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :pooled-incidence/crosswalkEdgeId)
+    (:required [:pooled-incidence/crosswalkEdgeId :pooled-incidence/targetSchemeCode :pooled-incidence/targetConceptCode :pooled-incidence/mappingRelation :pooled-incidence/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for POOLED-INCIDENCE"))
 
-  (class :pooled-incidence/IncidenceEstimate
+  (class :pooled-incidence/PooledIncidenceReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:pooled-incidence/DomainGovernedArtifact])
-    (:primary-key :pooled-incidence/entityId)
-    (:required [:pooled-incidence/entityId :pooled-incidence/pointEstimate :pooled-incidence/lowerBound :pooled-incidence/upperBound :pooled-incidence/isRefused :pooled-incidence/refusalReason])
-    (:invariant "No IncidenceEstimate properties other than isRefused and refusalReason may be computed within this ontology; all numeric estimates originate")
-    (:meaning "Ensures that all statistical computation is delegated to kotoba-lang/dynamics and that this ontology owns only record shape, admission disci"))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :pooled-incidence/receiptId)
+    (:required [:pooled-incidence/receiptId :pooled-incidence/rootCid :pooled-incidence/storageBackend :pooled-incidence/verifiedAt :pooled-incidence/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for POOLED-INCIDENCE"))
 
-  (class :pooled-incidence/AdmissionRule
-    (:extends [:kotoba/Resource])
-    (:implements [:pooled-incidence/DomainGovernedArtifact])
-    (:primary-key :pooled-incidence/entityId)
-    (:required [:pooled-incidence/entityId :pooled-incidence/ruleName :pooled-incidence/ruleDescription :pooled-incidence/isActive :pooled-incidence/minObservationsRequired])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A rule governing whether an observation or event record is admissible into the pooled analysis."))
+  (relation :pooled-incidence/schemeToConceptNodes
+    (:from :pooled-incidence/PooledIncidenceSchemeEntry)
+    (:to :pooled-incidence/PooledIncidenceConceptNode)
+    (:foreign-key :pooled-incidence/schemeEntryId))
 
-  (class :pooled-incidence/RefusalRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:pooled-incidence/DomainGovernedArtifact])
-    (:primary-key :pooled-incidence/entityId)
-    (:required [:pooled-incidence/entityId :pooled-incidence/refusalTimestamp :pooled-incidence/refusalCode :pooled-incidence/refusalNarrative :pooled-incidence/poolSizeAtRefusal])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A record documenting a refusal to produce an incidence estimate when the pool cannot honestly support the question."))
+  (relation :pooled-incidence/conceptToCrosswalkEdges
+    (:from :pooled-incidence/PooledIncidenceConceptNode)
+    (:to :pooled-incidence/PooledIncidenceCrosswalkEdge)
+    (:foreign-key :pooled-incidence/conceptNodeId))
 
-  (relation :pooled-incidence/memberContribution
-    (:from :pooled-incidence/AssociationMember)
-    (:to :pooled-incidence/AdverseEventRecord)
-    (:foreign-key :pooled-incidence/entityId))
+  (relation :pooled-incidence/schemeToReceipts
+    (:from :pooled-incidence/PooledIncidenceSchemeEntry)
+    (:to :pooled-incidence/PooledIncidenceReceipt)
+    (:foreign-key :pooled-incidence/schemeEntryId))
 
-  (relation :pooled-incidence/poolMembership
-    (:from :pooled-incidence/AssociationMember)
-    (:to :pooled-incidence/ObservationPool)
-    (:foreign-key :pooled-incidence/entityId))
+  (cross-relation :pooled-incidence/pooledIncidenceToRepositoryAnchor
+    (:from :pooled-incidence/PooledIncidenceSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :pooled-incidence/repositoryAnchorId))
 
-  (relation :pooled-incidence/poolYieldsEstimate
-    (:from :pooled-incidence/ObservationPool)
-    (:to :pooled-incidence/IncidenceEstimate)
-    (:foreign-key :pooled-incidence/entityId))
+  (cross-relation :pooled-incidence/pooledIncidenceToCanonicalParent
+    (:from :pooled-incidence/PooledIncidenceSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :pooled-incidence/canonicalTargetId))
 
-  (relation :pooled-incidence/ruleGovernsPool
-    (:from :pooled-incidence/AdmissionRule)
-    (:to :pooled-incidence/ObservationPool)
-    (:foreign-key :pooled-incidence/entityId))
-
-  (relation :pooled-incidence/poolTriggeredRefusal
-    (:from :pooled-incidence/ObservationPool)
-    (:to :pooled-incidence/RefusalRecord)
-    (:foreign-key :pooled-incidence/entityId))
-
-  (action :pooled-incidence/admit-event-to-pool
-    (:target :pooled-incidence/AdverseEventRecord)
+  (action :pooled-incidence/confirm-taxonomy-scheme
+    (:target :pooled-incidence/PooledIncidenceSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluate an adverse event record against active admission rules and admit it into the observation pool if it passes all checks."))
+    (:meaning "Confirm POOLED-INCIDENCE scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :pooled-incidence/compute-pooled-incidence
-    (:target :pooled-incidence/IncidenceEstimate)
+  (action :pooled-incidence/register-concept-node
+    (:target :pooled-incidence/PooledIncidenceConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Calculate a pooled incidence estimate from the observation pool data, delegating statistical truth to kotoba-lang/dynamics."))
+    (:meaning "Deterministically register a POOLED-INCIDENCE concept node from the official codebook."))
 
-  (action :pooled-incidence/refuse-estimate
-    (:target :pooled-incidence/RefusalRecord)
+  (action :pooled-incidence/record-crosswalk-edge
+    (:target :pooled-incidence/PooledIncidenceCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Issue a formal refusal to produce an incidence estimate when the pool cannot honestly support the question."))
-
-  (action :pooled-incidence/activate-admission-rule
-    (:target :pooled-incidence/AdmissionRule)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Enable an admission rule so that it is enforced when evaluating event records for pool inclusion."))
-
-  (action :pooled-incidence/close-observation-pool
-    (:target :pooled-incidence/ObservationPool)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Finalize the observation window for a pool, preventing further event admissions and triggering estimate computation."))
+    (:meaning "Record a verified crosswalk edge from POOLED-INCIDENCE."))
 
 )

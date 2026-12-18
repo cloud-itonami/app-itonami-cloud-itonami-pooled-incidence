@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,321 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-pooled-incidence under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objAssociationMember = defineObject({
-  apiName: "AssociationMember",
-  displayName: "Association Member",
-  pluralDisplayName: "Association Members",
-  description: "A member entity of the association whose observations are pooled for rare-event analysis.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objPooledIncidenceSchemeEntry = defineObject({
+  apiName: "PooledIncidenceSchemeEntry",
+  displayName: "POOLED-INCIDENCE Scheme Entry",
+  pluralDisplayName: "POOLED-INCIDENCE Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (POOLED-INCIDENCE).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    memberName: str(),
-    membershipStart: ts(),
-    membershipEnd: ts(),
-    activeStatus: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAdverseEventRecord = defineObject({
-  apiName: "AdverseEventRecord",
-  displayName: "Adverse Event Record",
-  pluralDisplayName: "Adverse Event Records",
-  description: "A single observed adverse event occurrence attributed to a specific association member.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objPooledIncidenceConceptNode = defineObject({
+  apiName: "PooledIncidenceConceptNode",
+  displayName: "POOLED-INCIDENCE Concept Node",
+  pluralDisplayName: "POOLED-INCIDENCE Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    eventDescription: str(),
-    eventTimestamp: ts(),
-    severityScore: dbl(),
-    isConfirmed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objObservationPool = defineObject({
-  apiName: "ObservationPool",
-  displayName: "Observation Pool",
-  pluralDisplayName: "Observation Pools",
-  description: "A time-bounded pool aggregating observations from multiple association members for pooled incidence analysis.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objPooledIncidenceCrosswalkEdge = defineObject({
+  apiName: "PooledIncidenceCrosswalkEdge",
+  displayName: "POOLED-INCIDENCE Crosswalk Edge",
+  pluralDisplayName: "POOLED-INCIDENCE Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting POOLED-INCIDENCE concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    poolLabel: str(),
-    poolStart: ts(),
-    poolEnd: ts(),
-    memberCount: int(),
-    totalObservations: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objIncidenceEstimate = defineObject({
-  apiName: "IncidenceEstimate",
-  displayName: "Incidence Estimate",
-  pluralDisplayName: "Incidence Estimates",
-  description: "A statistical estimate of pooled incidence rate derived from observation pool data, with confidence bounds.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objPooledIncidenceReceipt = defineObject({
+  apiName: "PooledIncidenceReceipt",
+  displayName: "POOLED-INCIDENCE Yataverse Receipt",
+  pluralDisplayName: "POOLED-INCIDENCE Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for POOLED-INCIDENCE.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    pointEstimate: dbl(),
-    lowerBound: dbl(),
-    upperBound: dbl(),
-    isRefused: bool(),
-    refusalReason: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objAdmissionRule = defineObject({
-  apiName: "AdmissionRule",
-  displayName: "Admission Rule",
-  pluralDisplayName: "Admission Rules",
-  description: "A rule governing whether an observation or event record is admissible into the pooled analysis.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    ruleName: str(),
-    ruleDescription: str(),
-    isActive: bool(),
-    minObservationsRequired: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRefusalRecord = defineObject({
-  apiName: "RefusalRecord",
-  displayName: "Refusal Record",
-  pluralDisplayName: "Refusal Records",
-  description: "A record documenting a refusal to produce an incidence estimate when the pool cannot honestly support the question.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    refusalTimestamp: ts(),
-    refusalCode: str(),
-    refusalNarrative: str(),
-    poolSizeAtRefusal: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkMemberContribution = defineLink({
-  apiName: "memberContribution",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objAssociationMember,
+    object: objPooledIncidenceSchemeEntry,
     metadata: {
-      apiName: "adverseEventRecords",
-      displayName: "adverseEventRecords",
-      pluralDisplayName: "adverseEventRecords",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAdverseEventRecord,
+    object: objPooledIncidenceConceptNode,
     metadata: {
-      apiName: "contributingMember",
-      displayName: "contributingMember",
-      pluralDisplayName: "contributingMember",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkPoolMembership = defineLink({
-  apiName: "poolMembership",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objAssociationMember,
+    object: objPooledIncidenceConceptNode,
     metadata: {
-      apiName: "observationPools",
-      displayName: "observationPools",
-      pluralDisplayName: "observationPools",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objObservationPool,
+    object: objPooledIncidenceCrosswalkEdge,
     metadata: {
-      apiName: "poolMember",
-      displayName: "poolMember",
-      pluralDisplayName: "poolMember",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkPoolYieldsEstimate = defineLink({
-  apiName: "poolYieldsEstimate",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objObservationPool,
+    object: objPooledIncidenceSchemeEntry,
     metadata: {
-      apiName: "incidenceEstimates",
-      displayName: "incidenceEstimates",
-      pluralDisplayName: "incidenceEstimates",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIncidenceEstimate,
+    object: objPooledIncidenceReceipt,
     metadata: {
-      apiName: "sourcePool",
-      displayName: "sourcePool",
-      pluralDisplayName: "sourcePool",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRuleGovernsPool = defineLink({
-  apiName: "ruleGovernsPool",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "pooledIncidenceToRepositoryAnchor",
   one: {
-    object: objAdmissionRule,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "governedPools",
-      displayName: "governedPools",
-      pluralDisplayName: "governedPools",
+      apiName: "pooledIncidenceGovernedRecords",
+      displayName: "pooledIncidenceGovernedRecords",
+      pluralDisplayName: "pooledIncidenceGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objObservationPool,
+    object: objPooledIncidenceSchemeEntry,
     metadata: {
-      apiName: "governingRule",
-      displayName: "governingRule",
-      pluralDisplayName: "governingRule",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkPoolTriggeredRefusal = defineLink({
-  apiName: "poolTriggeredRefusal",
+export const linkToCanonicalParent = defineLink({
+  apiName: "pooledIncidenceToCanonicalParent",
   one: {
-    object: objObservationPool,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "refusalRecords",
-      displayName: "refusalRecords",
-      pluralDisplayName: "refusalRecords",
+      apiName: "pooledIncidenceSchemeItems",
+      displayName: "pooledIncidenceSchemeItems",
+      pluralDisplayName: "pooledIncidenceSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRefusalRecord,
+    object: objPooledIncidenceSchemeEntry,
     metadata: {
-      apiName: "triggeringPool",
-      displayName: "triggeringPool",
-      pluralDisplayName: "triggeringPool",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionAdmitEventToPool = defineCreateObjectAction({
-  objectType: objAdverseEventRecord,
-  apiName: "admit-event-to-pool",
-  displayName: "Admit Event to Pool",
-  description: "Evaluate an adverse event record against active admission rules and admit it into the observation pool if it passes all checks.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objPooledIncidenceSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm POOLED-INCIDENCE scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    eventDescription: reqStr(),
-    eventTimestamp: reqTs(),
-    severityScore: reqDbl(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -354,17 +363,17 @@ export const actionAdmitEventToPool = defineCreateObjectAction({
   },
 });
 
-export const actionComputePooledIncidence = defineCreateObjectAction({
-  objectType: objIncidenceEstimate,
-  apiName: "compute-pooled-incidence",
-  displayName: "Compute Pooled Incidence",
-  description: "Calculate a pooled incidence estimate from the observation pool data, delegating statistical truth to kotoba-lang/dynamics.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objPooledIncidenceConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a POOLED-INCIDENCE concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    pointEstimate: reqDbl(),
-    lowerBound: reqDbl(),
-    upperBound: reqDbl(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -373,55 +382,17 @@ export const actionComputePooledIncidence = defineCreateObjectAction({
   },
 });
 
-export const actionRefuseEstimate = defineCreateObjectAction({
-  objectType: objRefusalRecord,
-  apiName: "refuse-estimate",
-  displayName: "Refuse Incidence Estimate",
-  description: "Issue a formal refusal to produce an incidence estimate when the pool cannot honestly support the question.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objPooledIncidenceCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from POOLED-INCIDENCE.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    refusalTimestamp: reqTs(),
-    refusalCode: reqStr(),
-    refusalNarrative: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateAdmissionRule = defineCreateObjectAction({
-  objectType: objAdmissionRule,
-  apiName: "activate-admission-rule",
-  displayName: "Activate Admission Rule",
-  description: "Enable an admission rule so that it is enforced when evaluating event records for pool inclusion.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    ruleName: reqStr(),
-    ruleDescription: reqStr(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCloseObservationPool = defineCreateObjectAction({
-  objectType: objObservationPool,
-  apiName: "close-observation-pool",
-  displayName: "Close Observation Pool",
-  description: "Finalize the observation window for a pool, preventing further event admissions and triggering estimate computation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    poolLabel: reqStr(),
-    poolStart: reqTs(),
-    poolEnd: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

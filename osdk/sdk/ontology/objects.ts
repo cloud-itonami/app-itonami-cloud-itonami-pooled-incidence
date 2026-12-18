@@ -1,6 +1,6 @@
-export { AdmissionRule } from './objects/AdmissionRule.js';
-export { AdverseEventRecord } from './objects/AdverseEventRecord.js';
-export { AssociationMember } from './objects/AssociationMember.js';
-export { IncidenceEstimate } from './objects/IncidenceEstimate.js';
-export { ObservationPool } from './objects/ObservationPool.js';
-export { RefusalRecord } from './objects/RefusalRecord.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
+export { PooledIncidenceConceptNode } from './objects/PooledIncidenceConceptNode.js';
+export { PooledIncidenceCrosswalkEdge } from './objects/PooledIncidenceCrosswalkEdge.js';
+export { PooledIncidenceReceipt } from './objects/PooledIncidenceReceipt.js';
+export { PooledIncidenceSchemeEntry } from './objects/PooledIncidenceSchemeEntry.js';
